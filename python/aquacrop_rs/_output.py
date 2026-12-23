@@ -72,4 +72,11 @@ def final_stats(seasons, sim_start_time):
             np.float64(pot),
             _seasonal_irrigation(irr),
         ]
+    # The rows set the dtypes; the float columns are then written whole, because pandas 2
+    # puts its own NaN in place of the crate's (the sign bit is lost) as rows are added.
+    for i in range(4, 8):
+        column = FINAL_STATS_COLUMNS[i]
+        if len(df) and df[column].dtype == np.float64:
+            values = [_seasonal_irrigation(r[i]) if i == 7 else r[i] for r in seasons]
+            df[column] = np.array(values, dtype=np.float64)
     return df

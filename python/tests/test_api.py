@@ -274,6 +274,20 @@ def test_without_pandas(tunis, tmp_path):
     assert bit_identical(pd.DataFrame({c: got[c] for c in fs.columns}), fs)
 
 
+def test_season_values_keep_their_bits():
+    # The crate's Cassava FreshYield is a NaN with the sign bit set. From the second row on,
+    # pandas 2.3.3's row by row assignment wrote the plain NaN in its place.
+    from aquacrop_rs._output import final_stats
+
+    neg_nan = np.array([0xFFF8000000000000], dtype=np.uint64).view(np.float64)[0]
+    row = ("Cassava", "1982-04-26", 114, 0.5, neg_nan, -0.0, 7.0)
+    fs = final_stats([(0, *row), (1, *row)], START)
+    columns = ["Dry yield (tonne/ha)", "Fresh yield (tonne/ha)", "Yield potential (tonne/ha)"]
+    bits = [fs[c].to_numpy().view(np.uint64).tolist() for c in columns]
+    assert bits == [[int(np.float64(v).view(np.uint64))] * 2 for v in (0.5, neg_nan, -0.0)]
+    assert fs["Seasonal irrigation (mm)"].tolist() == [7.0, 7.0]
+
+
 def test_weather_as_a_dict_of_arrays(tunis):
     want = quick_start(aquacrop_rs, tunis)
     want.run_model(till_termination=True)
