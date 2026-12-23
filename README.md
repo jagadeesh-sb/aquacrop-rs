@@ -165,8 +165,15 @@ with it switched off (see [validation](docs/validation.md)).
 
 ```toml
 [dependencies]
-aquacrop = { git = "https://github.com/jagadeesh-sb/aquacrop-rs" }
+aquacrop-rs = { git = "https://github.com/jagadeesh-sb/aquacrop-rs" }
 ```
+
+The package is named `aquacrop-rs` and its library `aquacrop`, so Rust code
+says `aquacrop::`. It is not on crates.io yet; once the first release is
+published, `cargo add aquacrop-rs` (or `aquacrop-rs = "0.1"`) will replace
+the git line. A Python package (`aquacrop-rs` on PyPI, imported as
+`aquacrop_rs`) is not built yet. The name `aquacrop` on PyPI is
+AquaCrop-OSPy itself.
 
 ```rust
 let input: aquacrop::ModelInput = serde_json::from_str(&std::fs::read_to_string("run.json")?)?;
