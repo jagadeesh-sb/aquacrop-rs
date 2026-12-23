@@ -39,16 +39,24 @@ def test_tolerance_is_the_repositorys():
     assert not close(outside, b).any()
     assert close(np.array([np.nan]), np.array([np.nan])).all()
     assert not close(np.array([np.nan]), np.array([0.0])).any()
+    # AquaCrop-OSPy's FreshYield is infinite in five scenarios: |a - inf| <= inf must not
+    # let a finite value, or the other infinity, through.
+    inf = np.array([np.inf, -np.inf])
+    assert close(inf, inf).all()
+    assert not close(np.array([1e300, np.inf, 0.0]), np.array([np.inf, -np.inf, -np.inf])).any()
 
 
 @pytest.mark.parametrize(
     "fault",
-    ["value", "nan", "dtype", "column", "row", "index"],
+    ["value", "nan", "finite for infinity", "dtype", "column", "row", "index"],
 )
 def test_frame_comparison_catches(fault):
     want = flux()
+    want.iloc[5, 2] = np.inf
     got = want.copy()
-    if fault == "value":
+    if fault == "finite for infinity":
+        got.iloc[5, 2] = 1e300
+    elif fault == "value":
         got.iloc[4, 1] *= 1 + 3e-9
     elif fault == "nan":
         got.iloc[2, 2] = np.nan

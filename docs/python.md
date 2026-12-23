@@ -30,8 +30,9 @@ AquaCrop-OSPy script builds them, once with `aquacrop` and once with `aquacrop_r
 
 1. **Against AquaCrop-OSPy 3.1.0** (`test_against_aquacrop.py`). Every column of the four
    result tables is compared, with the standard of `tests/golden.rs`: float columns within
-   |a - b| <= 1e-9 + 1e-9 |b|, NaN only where AquaCrop-OSPy has NaN, other columns
-   exactly equal, and the same column names, index and dtypes. Where AquaCrop-OSPy raises,
+   |a - b| <= 1e-9 + 1e-9 |b|, NaN only where AquaCrop-OSPy has NaN, an infinity only
+   where it has the same infinity, other columns exactly equal, and the same column
+   names, index and dtypes. (Five scenarios have an infinite FreshYield there.) Where AquaCrop-OSPy raises,
    `aquacrop_rs` must raise the same exception type with the same message, except for one
    message listed in `python/tests/compare.py` (below).
 2. **Against this crate** (`test_against_rust.py`). The same input goes to the reference
@@ -43,7 +44,7 @@ AquaCrop-OSPy script builds them, once with `aquacrop` and once with `aquacrop_r
 
 `test_planted_faults.py` shows that each comparison can fail: a value just outside the
 tolerance, a changed dtype, column, index or row count, a season row off by one ulp, a NaN
-in place of infinity, a wrong exception type or message, and a real run with the wheat preset's CCx raised by one part in a
+in place of infinity, a finite value in place of infinity, a wrong exception type or message, and a real run with the wheat preset's CCx raised by one part in a
 million, which no longer matches AquaCrop-OSPy.
 
 AquaCrop-OSPy is slow, so its results are cached in `python/.ospy-cache/`, keyed by a hash

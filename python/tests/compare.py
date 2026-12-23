@@ -2,6 +2,7 @@
 
 Against AquaCrop-OSPy the standard is the repository's own (tests/golden.rs,
 docs/validation.md): a value passes when |a - b| <= 1e-9 + 1e-9 * |b|, NaN equals NaN.
+One step stricter than tests/golden.rs: an infinity matches only the same infinity.
 Against the Rust crate's own results the standard is bit for bit.
 """
 
@@ -16,8 +17,11 @@ def close(a, b):
     a = np.asarray(a, dtype=np.float64)
     b = np.asarray(b, dtype=np.float64)
     both_nan = np.isnan(a) & np.isnan(b)
+    # The tolerance only for finite pairs: with b infinite it is infinite too, and any a
+    # would pass. An infinity has to be the same infinity (a == b).
+    finite = np.isfinite(a) & np.isfinite(b)
     with np.errstate(invalid="ignore"):
-        near = np.abs(a - b) <= ATOL + RTOL * np.abs(b)
+        near = finite & (np.abs(a - b) <= ATOL + RTOL * np.abs(b))
     return (a == b) | both_nan | near
 
 
