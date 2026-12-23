@@ -55,7 +55,8 @@ jobs:
         with:
           components: clippy, rustfmt
       - name: Python packages
-        run: pip install aquacrop==3.1.0 numpy==2.5.4 pandas==3.0.6 maturin==1.16.0 pytest ruff
+        # Pinned: a new ruff can change its default rules or its formatting.
+        run: pip install aquacrop==3.1.0 numpy==2.5.4 pandas==3.0.6 maturin==1.16.0 pytest==9.2.0 ruff==0.17.8
       - name: Format and lint
         working-directory: python
         # Only this job's two crates: `cargo fmt --all` would also reach the root crate
