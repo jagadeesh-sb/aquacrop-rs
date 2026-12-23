@@ -29,7 +29,6 @@ Repository = "https://github.com/jagadeesh-sb/aquacrop-rs"
 [tool.maturin]
 module-name = "aquacrop_rs._aquacrop_rs"
 features = ["pyo3/extension-module"]
-include = [{ path = "LICENSE", format = "sdist" }, { path = "NOTICE", format = "sdist" }]
 
 [tool.ruff]
 line-length = 99
