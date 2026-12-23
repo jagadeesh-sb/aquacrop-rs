@@ -35,6 +35,11 @@ include = [{ path = "LICENSE", format = "sdist" }, { path = "NOTICE", format = "
 line-length = 99
 extend-exclude = [".venv", "target"]
 
+[tool.ruff.lint]
+# ruff 0.16.1 enables DTZ007 by default and 0.17.8 does not; named here so both
+# versions check the same thing and the noqa comments on the calendar dates stay in use.
+extend-select = ["DTZ007"]
+
 [tool.ruff.lint.per-file-ignores]
 # The module names are AquaCrop-OSPy's (aquacrop/entities/), so imports carry over.
 "aquacrop_rs/entities/*.py" = ["N999"]
