@@ -45,3 +45,37 @@ jobs:
           ls -l pkg
       - name: WebAssembly against the reference runs
         run: node scripts/wasm-check.mjs
+
+  python:
+    # The Python package in python/: built as a wheel, installed, and compared with
+    # AquaCrop-OSPy 3.1.0 and with the Rust crate's own results (python/tests).
+    runs-on: ubuntu-latest
+    container: python:3.12-bookworm
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - name: Python packages
+        # Pinned: a new ruff can change its default rules or its formatting.
+        run: pip install aquacrop==3.1.0 numpy==2.5.4 pandas==3.0.6 maturin==1.16.0 pytest==9.2.0 ruff==0.17.8
+      - name: Format and lint
+        working-directory: python
+        # Only this job's two crates: `cargo fmt --all` would also reach the root crate
+        # through the path dependency.
+        run: |
+          cargo fmt -p aquacrop-rs-python -p aquacrop-rs-reference --check
+          cargo clippy --workspace --all-targets -- -D warnings
+          ruff check .
+          ruff format --check .
+      - name: Wheel
+        working-directory: python
+        run: |
+          maturin build --release --out dist
+          pip install --no-index --find-links dist aquacrop-rs
+      - name: Tests against AquaCrop-OSPy and the Rust crate
+        # Run from the repository root so that the installed wheel is imported, not the
+        # source folder python/aquacrop_rs. AVX-512 maths off, as for the reference runs.
+        env:
+          NPY_DISABLE_CPU_FEATURES: "X86_V4 AVX512_ICL AVX512_SPR"
+        run: python -m pytest python/tests -q
