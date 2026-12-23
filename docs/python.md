@@ -81,9 +81,13 @@ Against this crate, the test printed:
     8 same error as the Rust crate
 ```
 
-The whole suite, planted faults included, gave "185 passed", both with the development
+The whole suite, planted faults included, gave "194 passed", both with the development
 install and with the built wheel installed in a fresh venv (run from the repository root, so
 that the installed package is the one imported).
+
+The same suite with pandas 2.3.3 (and the same other versions, AquaCrop-OSPy run afresh)
+also gave "194 passed". There `preset_AlfalfaGDD` runs in AquaCrop-OSPy as well, and the
+count is 56 bit-identical, 8 failing as AquaCrop-OSPy does and 10 within 1e-9.
 
 The `python` job in `.github/workflows/ci.yml` runs the same tests on Linux. It has not run
 yet, so there are no Linux results here.
