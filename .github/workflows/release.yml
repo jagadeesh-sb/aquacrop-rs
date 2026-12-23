@@ -20,17 +20,17 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
       - id: check
         # A tag that disagrees with Cargo.toml would publish a version nobody
-        # asked for, and crates.io and PyPI never take a version back.
+        # asked for, and crates.io and PyPI never take a version back. The
+        # check is tested in scripts/test_release_check.py (CI runs it). The
+        # assignment, not the echo, holds the call, so a failure stops here.
         run: |
-          tag="${GITHUB_REF_NAME#v}"
-          crate=$(cargo metadata --no-deps --format-version 1 | python3 -c 'import json, sys; print(next(p["version"] for p in json.load(sys.stdin)["packages"] if p["name"] == "aquacrop-rs"))')
-          if [ "$tag" != "$crate" ]; then
-            echo "::error::tag $GITHUB_REF_NAME does not match aquacrop-rs $crate in Cargo.toml"
-            exit 1
-          fi
-          echo "version=$crate" >> "$GITHUB_OUTPUT"
+          version=$(python scripts/release_check.py version "$GITHUB_REF_NAME")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
 
   crates-io:
     name: Publish to crates.io
@@ -120,19 +120,14 @@ jobs:
           pattern: dist-*
           path: dist
           merge-multiple: true
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          path: src
       - name: Every file carries the tag's version
         env:
           VERSION: ${{ needs.version.outputs.version }}
-        run: |
-          ls -l dist
-          bad=0
-          for f in dist/*; do
-            case "$(basename "$f")" in
-              aquacrop_rs-"$VERSION"-*.whl | aquacrop_rs-"$VERSION".tar.gz) ;;
-              *) echo "::error::$f is not aquacrop_rs $VERSION"; bad=1 ;;
-            esac
-          done
-          exit "$bad"
+        run: python3 src/scripts/release_check.py dist "$VERSION" dist
       - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
         with:
           packages-dir: dist
