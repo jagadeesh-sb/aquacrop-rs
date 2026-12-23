@@ -140,9 +140,9 @@ uploaded again. A PyPI file name can never be reused, even after deletion.
 - [ ] `CHANGELOG.md` heading dated; `CITATION.cff` version and date.
 - [ ] `CARGO_REGISTRY_TOKEN` secret, PyPI pending publisher and the `pypi`
       environment, as above.
-- [ ] `cargo publish --dry-run` passes on `main`. On the branch that added
-      this file it reported "Packaged 70 files, 542.2KiB (135.5KiB
-      compressed)"; crates.io allows 10 MB.
+- [ ] `cargo publish --dry-run` passes on `main`. On 24 December 2026, on
+      the branch that added this file, it packaged 71 files, under 140 KiB
+      compressed; crates.io allows 10 MB.
 - [ ] CI on `main` is green, including the reference runs on Linux.
 - [ ] The S1 software paper names the crate; the authors decide whether its
       text follows the new package name before submission.
