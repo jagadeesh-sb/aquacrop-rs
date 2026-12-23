@@ -59,14 +59,14 @@ class IrrigationManagement:
             ]
         return {
             "irrigation_method": int(self.irrigation_method),
-            "WetSurf": self.WetSurf,
-            "AppEff": self.AppEff,
-            "MaxIrr": self.MaxIrr,
-            "MaxIrrSeason": self.MaxIrrSeason,
+            "WetSurf": float(self.WetSurf),
+            "AppEff": float(self.AppEff),
+            "MaxIrr": float(self.MaxIrr),
+            "MaxIrrSeason": float(self.MaxIrrSeason),
             "SMT": [float(v) for v in self.SMT],
             "IrrInterval": float(self.IrrInterval),
-            "NetIrrSMT": self.NetIrrSMT,
-            "depth": self.depth,
+            "NetIrrSMT": float(self.NetIrrSMT),
+            "depth": float(self.depth),
             "Schedule": events,
         }
 

@@ -97,4 +97,16 @@ class Soil(Locked):
         )
 
     def _spec(self):
-        return {"soil_type": self.Name, **self._args, "layers": list(self._layers)}
+        flags_and_lists = ("dz", "tile_drainage")
+        args = {k: _number(v) for k, v in self._args.items() if k not in flags_and_lists}
+        args["dz"] = [float(d) for d in self._args["dz"]]
+        # AquaCrop-OSPy tests the flag by truth value, so 1 turns tile drainage on.
+        args["tile_drainage"] = bool(self._args["tile_drainage"])
+        layers = [{k: float(v) for k, v in layer.items()} for layer in self._layers]
+        return {"soil_type": self.Name, **args, "layers": layers}
+
+
+def _number(v):
+    # The crate's input wants numbers where AquaCrop-OSPy also takes True or False (adj_rew
+    # and the other 0/1 switches), which compare there as 1 and 0.
+    return None if v is None else float(v)

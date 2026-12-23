@@ -38,8 +38,8 @@ class CO2:
                 [float(y), float(p)] for y, p in zip(self.co2_data["year"], self.co2_data["ppm"])
             ]
         return {
-            "ref_concentration": self.ref_concentration,
-            "current_concentration": self.current_concentration,
+            "ref_concentration": float(self.ref_concentration),
+            "current_concentration": float(self.current_concentration),
             # As AquaCrop-OSPy's `constant_conc is True`: 1 is not a constant concentration.
             "constant_conc": self.constant_conc is True,
             "scenario": self.scenario,

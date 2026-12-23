@@ -133,6 +133,38 @@ def test_flags_read_as_aquacrop_ospy_reads_them(ospy_mod, tunis, flag):
         assert not frame_problems(name, getattr(got, name)(), getattr(want, name)())
 
 
+@pytest.mark.parametrize(
+    "case", ["tile_drainage=1", "adj_rew=True", "mulch_pct=True", "MaxIrr=True"]
+)
+def test_int_and_bool_inputs_run_as_in_aquacrop_ospy(ospy_mod, tunis, case):
+    # AquaCrop-OSPy takes 1 for a flag and True for a number; the crate's JSON input does not.
+    def build(mod):
+        soil, kw = {}, {}
+        if case == "tile_drainage=1":
+            soil = {"tile_drainage": 1, "drain_depth": 0.5}
+        elif case == "adj_rew=True":
+            soil = {"adj_rew": True}
+        elif case == "mulch_pct=True":
+            kw["field_management"] = mod.FieldMngt(mulches=True, mulch_pct=True)
+        else:
+            kw["irrigation_management"] = mod.IrrigationManagement(1, MaxIrr=True)
+        return mod.AquaCropModel(
+            START,
+            END,
+            tunis,
+            mod.Soil("SandyLoam", **soil),
+            mod.Crop("Wheat", planting_date="10/01"),
+            mod.InitialWaterContent(value=["SAT"]),
+            **kw,
+        )
+
+    got, want = build(aquacrop_rs), build(ospy_mod)
+    for m in (got, want):
+        m.run_model(till_termination=True)
+    for name in ("get_water_flux", "get_simulation_results"):
+        assert not frame_problems(name, getattr(got, name)(), getattr(want, name)())
+
+
 def test_step_by_step_matches(ospy_mod, tunis):
     got, want = quick_start(aquacrop_rs, tunis), quick_start(ospy_mod, tunis)
     for m in (got, want):
