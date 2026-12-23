@@ -92,10 +92,11 @@ The right-hand column is the left-hand column with the module name changed.
 
 ## Not built yet
 
-- Reading derived attributes: `soil.profile`, `soil.zSoil`, `soil.nComp` and the soil
-  properties a built-in soil type sets; on `Crop`, the constants AquaCrop-OSPy sets before
-  the preset (`fshape_b`, `PctZmin`, ...) and the derived `CC0`, `SxTop`, `SxBot`, `p_up`,
-  `p_lo` and `fshape_w`.
+- Reading a `Soil`'s attributes other than `Name`: its constructor arguments (`soil.rew`,
+  `soil.cn`, `soil.dz`, ...), `soil.profile`, `soil.zSoil`, `soil.nComp` and the soil
+  properties a built-in soil type sets. On `Crop`, the constants AquaCrop-OSPy sets before
+  the preset (`fshape_b`, `PctZmin`, `CCx` for `"custom"`, ...) and the derived `CC0`,
+  `SxTop`, `SxBot`, `p_up`, `p_lo` and `fshape_w`.
 - Changing a `Soil` or `Crop` attribute after construction. It raises NotImplementedError
   instead of being ignored; pass the value to the constructor. (The other entity objects
   are read when the model runs, so changing them before `run_model` works.)

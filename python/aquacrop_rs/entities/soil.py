@@ -33,8 +33,9 @@ DEFAULTS = {
 class Soil(Locked):
     """AquaCrop-OSPy's ``Soil``: a built-in soil type or ``"custom"``, plus added layers.
 
-    The profile is built on the Rust side when the model runs, from these arguments, so
-    ``soil.profile`` and the other derived attributes are not built yet.
+    The profile is built on the Rust side when the model runs, from these arguments.
+    Reading any attribute but ``Name`` (the arguments, ``soil.profile`` and the other
+    derived attributes) is not built yet.
     """
 
     def __init__(
