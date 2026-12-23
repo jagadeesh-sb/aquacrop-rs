@@ -1,8 +1,9 @@
 # Releasing aquacrop-rs
 
-aquacrop-rs is released under two names:
+Nothing has been released yet. When it is, aquacrop-rs goes out under one
+package name on two registries:
 
-| Where | Package name | What users write |
+| Where | Package name | What users will write |
 |---|---|---|
 | crates.io | `aquacrop-rs` | `cargo add aquacrop-rs`, then `use aquacrop::...` |
 | PyPI | `aquacrop-rs` | `pip install aquacrop-rs`, then `import aquacrop_rs` |
