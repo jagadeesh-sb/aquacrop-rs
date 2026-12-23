@@ -17,7 +17,7 @@ test = false
 doctest = false
 
 [dependencies]
-aquacrop = { path = "..", package = "aquacrop" }
+aquacrop = { path = "..", package = "aquacrop-rs" }
 numpy = "0.30"
 pyo3 = { version = "0.30", features = ["extension-module"] }
 serde_json = { version = "1", features = ["float_roundtrip"] }

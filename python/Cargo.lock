@@ -3,7 +3,7 @@
 version = 4
 
 [[package]]
-name = "aquacrop"
+name = "aquacrop-rs"
 version = "0.1.0"
 dependencies = [
  "serde",
@@ -14,7 +14,7 @@ dependencies = [
 name = "aquacrop-rs-python"
 version = "0.1.0"
 dependencies = [
- "aquacrop",
+ "aquacrop-rs",
  "numpy",
  "pyo3",
  "serde_json",
@@ -24,7 +24,7 @@ dependencies = [
 name = "aquacrop-rs-reference"
 version = "0.1.0"
 dependencies = [
- "aquacrop",
+ "aquacrop-rs",
  "serde_json",
 ]
 
