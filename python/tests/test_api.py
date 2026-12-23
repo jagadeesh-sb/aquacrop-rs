@@ -15,10 +15,10 @@ from aquacrop_rs.utils import get_filepath, list_data, prepare_weather
 START, END = "1979/10/01", "1980/05/30"
 
 
-def quick_start(mod, weather, **kw):
+def quick_start(mod, weather, end=END, **kw):
     return mod.AquaCropModel(
         START,
-        END,
+        end,
         weather,
         mod.Soil("SandyLoam"),
         mod.Crop("Wheat", planting_date="10/01"),
@@ -112,6 +112,25 @@ def test_errors_match(ospy_mod, tunis):
             quick_start(mod, tunis.iloc[:100]).run_model(till_termination=True)
         with pytest.raises(ValueError, match="num_steps must be"):
             quick_start(mod, tunis).run_model(num_steps=0)
+
+
+@pytest.mark.parametrize("flag", ["off_season=0", "off_season=None", "constant_conc=1"])
+def test_flags_read_as_aquacrop_ospy_reads_them(ospy_mod, tunis, flag):
+    # AquaCrop-OSPy tests `constant_conc is True` and `off_season is False`, so 1 is not
+    # True there and 0 or None is not False. Two seasons, so that the off season counts.
+    def kw(mod):
+        if flag == "constant_conc=1":
+            return {"co2_concentration": mod.CO2(constant_conc=1, current_concentration=600.0)}
+        return {"off_season": 0 if flag == "off_season=0" else None}
+
+    got, want = (
+        quick_start(aquacrop_rs, tunis, end="1981/05/30", **kw(aquacrop_rs)),
+        quick_start(ospy_mod, tunis, end="1981/05/30", **kw(ospy_mod)),
+    )
+    for m in (got, want):
+        m.run_model(till_termination=True)
+    for name in ("get_water_flux", "get_simulation_results"):
+        assert not frame_problems(name, getattr(got, name)(), getattr(want, name)())
 
 
 def test_step_by_step_matches(ospy_mod, tunis):

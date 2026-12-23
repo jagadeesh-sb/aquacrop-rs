@@ -31,7 +31,9 @@ def config_json(model):
         "fallow_field_management": model.fallow_field_management._spec(),
         "groundwater": model.groundwater._spec(),
         "co2": model.co2_concentration._spec(),
-        "off_season": bool(model.off_season),
+        # AquaCrop-OSPy tests `sim_off_season is False`, so only False itself skips the
+        # off season; 0 or None simulate it there, and so they do here.
+        "off_season": model.off_season is not False,
     }
     return json.dumps(doc, default=_json_default)
 

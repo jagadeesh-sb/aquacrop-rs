@@ -40,7 +40,8 @@ class CO2:
         return {
             "ref_concentration": self.ref_concentration,
             "current_concentration": self.current_concentration,
-            "constant_conc": bool(self.constant_conc),
+            # As AquaCrop-OSPy's `constant_conc is True`: 1 is not a constant concentration.
+            "constant_conc": self.constant_conc is True,
             "scenario": self.scenario,
             "co2_data": data,
         }
