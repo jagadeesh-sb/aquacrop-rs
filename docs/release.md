@@ -135,9 +135,10 @@ uploaded again. A PyPI file name can never be reused, even after deletion.
 - [ ] The Python package is merged to `main`: `python/pyproject.toml` with
       project name `aquacrop-rs` and module `aquacrop_rs`.
 - [ ] If the Python crate depends on the root crate by path, it names the
-      package: `aquacrop-rs = { path = ".." }`. The old name,
-      `aquacrop = { path = ".." }`, fails with "no matching package named
-      `aquacrop` found".
+      package: `aquacrop-rs = { path = ".." }`, or
+      `aquacrop = { path = "..", package = "aquacrop-rs" }`. The old name,
+      `aquacrop = { path = ".." }` or `package = "aquacrop"`, fails with
+      "no matching package named `aquacrop` found".
 - [ ] The Python package's version is `0.1.0`.
 - [ ] README "Use" section: replace the git dependency and the "not on
       crates.io yet" sentences with `cargo add aquacrop-rs` and the PyPI
