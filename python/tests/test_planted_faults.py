@@ -138,6 +138,8 @@ def test_rust_comparison_catches_a_season():
     assert not compare_with_rust(Model(fs), {**ref, "final_stats": [season]})
     late = {**season, "harvest_date": "1980-06-01"}
     assert compare_with_rust(Model(fs), {**ref, "final_stats": [late]})
+    renamed = {**table, "columns": ["time_step_counter", "Wr", "zgw"]}
+    assert compare_with_rust(Model(fs), {**ref, "crop_growth": renamed, "final_stats": [season]})
     nan = int(np.float64(np.nan).view(np.uint64))
     for k, v in ((0, np.nextafter(8.5, 9)), (1, None)):
         b = list(season["bits"])
