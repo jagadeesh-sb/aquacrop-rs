@@ -1,0 +1,43 @@
+[build-system]
+requires = ["maturin>=1.5,<2"]
+build-backend = "maturin"
+
+[project]
+name = "aquacrop-rs"
+description = "AquaCrop-OSPy's Python names on top of aquacrop-rs, the Rust port of the AquaCrop crop-water model"
+readme = "README.md"
+requires-python = ">=3.9"
+keywords = ["aquacrop", "crop model", "irrigation", "agriculture", "hydrology"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Rust",
+    "Topic :: Scientific/Engineering :: Hydrology",
+]
+dependencies = ["numpy>=1.21"]
+license = { text = "Apache-2.0" }
+dynamic = ["version"]
+
+[project.optional-dependencies]
+pandas = ["pandas>=2"]
+
+[project.urls]
+Repository = "https://github.com/jagadeesh-sb/aquacrop-rs"
+
+[tool.maturin]
+module-name = "aquacrop_rs._aquacrop_rs"
+features = ["pyo3/extension-module"]
+include = [{ path = "LICENSE", format = "sdist" }, { path = "NOTICE", format = "sdist" }]
+
+[tool.ruff]
+line-length = 99
+extend-exclude = [".venv", "target"]
+
+[tool.ruff.lint.per-file-ignores]
+# The module names are AquaCrop-OSPy's (aquacrop/entities/), so imports carry over.
+"aquacrop_rs/entities/*.py" = ["N999"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
