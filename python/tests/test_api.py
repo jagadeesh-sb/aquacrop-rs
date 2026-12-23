@@ -2,12 +2,14 @@
 AquaCrop-OSPy 3.1.0 itself where it is installed."""
 
 import filecmp
+import subprocess
+import sys
 import warnings
 
 import numpy as np
 import pandas as pd
 import pytest
-from compare import close, frame_problems
+from compare import bit_identical, close, frame_problems
 
 import aquacrop_rs
 from aquacrop_rs.utils import get_filepath, list_data, prepare_weather
@@ -228,20 +230,48 @@ def test_crop_and_soil_refuse_later_changes():
         soil.cn = 50
 
 
-def test_without_pandas(tunis, monkeypatch):
-    with_pd = quick_start(aquacrop_rs, tunis)
-    with_pd.run_model(till_termination=True)
-    monkeypatch.setattr(aquacrop_rs._output, "pd", None)
-    without = quick_start(aquacrop_rs, tunis)
-    without.run_model(till_termination=True)
-    flux = without.get_water_flux()
-    assert isinstance(flux, dict) and list(flux) == list(with_pd.get_water_flux().columns)
-    for c, v in flux.items():
-        assert np.array_equal(v, with_pd.get_water_flux()[c].to_numpy(), equal_nan=True)
-    fs = without.get_simulation_results()
-    want = with_pd.get_simulation_results()
-    assert list(fs) == list(want.columns)
-    assert fs["Dry yield (tonne/ha)"] == want["Dry yield (tonne/ha)"].tolist()
+# Runs in a new interpreter where `import pandas` fails, as on a machine without it.
+NO_PANDAS = """
+import sys
+sys.modules["pandas"] = None
+import numpy as np
+import aquacrop_rs as a
+w = dict(np.load(sys.argv[1]))
+try:
+    a.utils.prepare_weather(a.utils.get_filepath("tunis_climate.txt"))
+    sys.exit("prepare_weather ran without pandas")
+except ImportError:
+    pass
+m = a.AquaCropModel("1979/10/01", "1980/05/30", w, a.Soil("SandyLoam"),
+                    a.Crop("Wheat", planting_date="10/01"), a.InitialWaterContent(value=["FC"]),
+                    irrigation_management=a.IrrigationManagement(3))
+m.run_model(till_termination=True)
+fs = m.get_simulation_results()
+fs["Harvest Date (YYYY/MM/DD)"] = [str(d) for d in fs["Harvest Date (YYYY/MM/DD)"]]
+np.savez(sys.argv[2], **m.get_water_flux(), **fs)
+"""
+
+
+def test_without_pandas(tunis, tmp_path):
+    weather, out = tmp_path / "weather.npz", tmp_path / "out.npz"
+    np.savez(weather, **{c: tunis[c].to_numpy() for c in tunis.columns})
+    run = subprocess.run(
+        [sys.executable, "-c", NO_PANDAS, str(weather), str(out)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert run.returncode == 0, run.stderr
+    got = dict(np.load(out))
+    want = quick_start(
+        aquacrop_rs, tunis, irrigation_management=aquacrop_rs.IrrigationManagement(3)
+    )
+    want.run_model(till_termination=True)
+    flux = want.get_water_flux()
+    assert bit_identical(pd.DataFrame({c: got[c] for c in flux.columns}), flux)
+    fs = want.get_simulation_results()
+    fs = fs.assign(**{"Harvest Date (YYYY/MM/DD)": fs.iloc[:, 2].dt.strftime("%Y-%m-%d")})
+    assert bit_identical(pd.DataFrame({c: got[c] for c in fs.columns}), fs)
 
 
 def test_weather_as_a_dict_of_arrays(tunis):
