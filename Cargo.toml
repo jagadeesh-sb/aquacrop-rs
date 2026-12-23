@@ -1,5 +1,5 @@
 [package]
-name = "aquacrop"
+name = "aquacrop-rs"
 version = "0.1.0"
 edition = "2021"
 rust-version = "1.82"
@@ -12,6 +12,10 @@ categories = ["science", "simulation", "wasm"]
 exclude = ["tests/golden/*.json"]
 
 [lib]
+# The package is aquacrop-rs (the name aquacrop on PyPI is AquaCrop-OSPy); the
+# library keeps the name aquacrop, so code says `use aquacrop::...` and the
+# WebAssembly build is still aquacrop.wasm.
+name = "aquacrop"
 crate-type = ["rlib", "cdylib"]
 
 [features]
