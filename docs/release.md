@@ -21,18 +21,22 @@ Pushing a tag `vX.Y.Z` starts `release.yml`. Its jobs:
 
 1. **version**: stops the release unless the tag, without its `v`, equals
    the `version` of `aquacrop-rs` in `Cargo.toml`.
-2. **crates-io**: `cargo publish --locked`, with the `CARGO_REGISTRY_TOKEN`
-   secret.
-3. **wheels**: builds wheels from `python/` with maturin for Linux x86_64
+2. **wheels**: builds wheels from `python/` with maturin for Linux x86_64
    (manylinux), macOS arm64, macOS x86_64 and Windows x86_64, installs each
    one and runs `import aquacrop_rs`.
-4. **sdist**: builds the source distribution from `python/`.
-5. **pypi**: after crates-io, wheels and sdist have passed, checks that every
-   file is named `aquacrop_rs-X.Y.Z...`, then uploads to PyPI by trusted
+3. **sdist**: builds the source distribution from `python/`.
+4. **dist**: checks that there is at least one wheel and the sdist, and
+   that every file is named `aquacrop_rs-X.Y.Z...`.
+5. **crates-io**: after dist has passed, `cargo publish --locked`, with the
+   `CARGO_REGISTRY_TOKEN` secret.
+6. **pypi**: after crates-io has passed, uploads to PyPI by trusted
    publishing from the GitHub environment `pypi`. No PyPI token is stored.
 
-If crates-io fails, PyPI is not touched. Fix the cause and use "Re-run
-failed jobs" on the same run.
+Nothing is published until every wheel and the sdist are built and named
+right, so a Python failure cannot leave a crates.io version without its
+PyPI twin. If crates-io fails, PyPI is not touched. Fix the cause and use
+"Re-run failed jobs" on the same run. The two comparisons and this job
+order are tested by `scripts/test_release_check.py`, which CI runs.
 
 ## One-time setup
 

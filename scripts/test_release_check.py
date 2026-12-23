@@ -95,6 +95,66 @@ class DistProblems(unittest.TestCase):
         self.assertEqual(len(release_check.dist_problems("0.1.0", [])), 2)
 
 
+WORKFLOW = """\
+on:
+  push:
+jobs:
+  version:
+    runs-on: ubuntu-latest
+  wheels:
+    needs: version
+  sdist:
+    needs: version
+  dist:
+    needs: [version, wheels, sdist]
+  crates-io:
+    needs: [version, dist]  # comment
+  pypi:
+    needs: [version, crates-io]
+"""
+
+
+class PublishOrder(unittest.TestCase):
+    def test_release_yml(self) -> None:
+        text = (ROOT / ".github" / "workflows" / "release.yml").read_text("utf-8")
+        self.assertEqual(release_check.publish_order_problems(text), [])
+
+    def test_good_order(self) -> None:
+        self.assertEqual(release_check.publish_order_problems(WORKFLOW), [])
+
+    def test_crates_io_beside_the_wheels(self) -> None:
+        text = WORKFLOW.replace("[version, dist]  # comment", "version")
+        self.assertEqual(
+            release_check.publish_order_problems(text),
+            # pypi waits for crates-io only, so it inherits the gap.
+            [
+                "crates-io can start before dist, sdist, wheels",
+                "pypi can start before dist, sdist, wheels",
+            ],
+        )
+
+    def test_pypi_beside_crates_io(self) -> None:
+        text = WORKFLOW.replace("[version, crates-io]", "[version, dist]")
+        self.assertEqual(
+            release_check.publish_order_problems(text),
+            ["pypi can start before crates-io"],
+        )
+
+    def test_dist_check_skipped(self) -> None:
+        text = WORKFLOW.replace("needs: [version, wheels, sdist]", "needs: version")
+        self.assertEqual(
+            release_check.publish_order_problems(text),
+            [
+                "crates-io can start before sdist, wheels",
+                "pypi can start before sdist, wheels",
+            ],
+        )
+
+    def test_missing_job(self) -> None:
+        text = WORKFLOW.replace("  dist:\n", "  check:\n")
+        self.assertIn("no job dist", release_check.publish_order_problems(text))
+
+
 class Main(unittest.TestCase):
     def dist(self, names: list[str]) -> str:
         d = tempfile.TemporaryDirectory()

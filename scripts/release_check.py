@@ -10,6 +10,7 @@ Exit 0 when the check passes, 1 when it fails, 2 on wrong usage.
 
 from __future__ import annotations
 
+import re
 import sys
 import tomllib
 from pathlib import Path
@@ -46,6 +47,53 @@ def dist_problems(version: str, names: list[str]) -> list[str]:
         problems.append(f"no {DIST} {version} wheel")
     if sdist not in names:
         problems.append(f"no {sdist}")
+    return problems
+
+
+# A publish job may start only once every build and check it depends on has
+# passed; otherwise a failed wheel leaves crates.io at a version PyPI lacks.
+PUBLISH_AFTER = {
+    "crates-io": {"version", "wheels", "sdist", "dist"},
+    "pypi": {"version", "wheels", "sdist", "dist", "crates-io"},
+}
+
+
+def job_needs(workflow: str) -> dict[str, set[str]]:
+    """Each job's `needs`, read from the workflow text (jobs indented 2)."""
+    needs: dict[str, set[str]] = {}
+    job = None
+    in_jobs = False
+    for line in workflow.splitlines():
+        line = line.split(" #")[0].rstrip()
+        if line == "jobs:":
+            in_jobs = True
+        elif in_jobs and (m := re.fullmatch(r"  ([\w-]+):", line)):
+            job = m[1]
+            needs[job] = set()
+        elif in_jobs and job and (m := re.fullmatch(r"    needs: *(.+)", line)):
+            needs[job] = {n.strip() for n in m[1].strip("[]").split(",")}
+    return needs
+
+
+def publish_order_problems(workflow: str) -> list[str]:
+    """Publish jobs that can start before a build or check they rely on."""
+    needs = job_needs(workflow)
+    problems = [
+        f"no job {j}"
+        for j in sorted(
+            set().union(*PUBLISH_AFTER.values(), PUBLISH_AFTER) - needs.keys()
+        )
+    ]
+    for job, required in PUBLISH_AFTER.items():
+        seen: set[str] = set()
+        todo = list(needs.get(job, ()))
+        while todo:
+            j = todo.pop()
+            if j not in seen:
+                seen.add(j)
+                todo.extend(needs.get(j, ()))
+        if missing := required - seen:
+            problems.append(f"{job} can start before {', '.join(sorted(missing))}")
     return problems
 
 
