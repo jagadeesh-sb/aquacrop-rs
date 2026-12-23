@@ -125,6 +125,9 @@ The right-hand column is the left-hand column with the module name changed.
 - A run can go on after `run_model(num_steps=..., process_outputs=True)`; AquaCrop-OSPy
   raises ValueError on the next day once its outputs are DataFrames.
 - `GroundWater(water_table=...)` other than "Y" or "N" raises ValueError when the model runs.
+- `Crop("Wheat", ..., Name="MyWheat")` runs and reports "MyWheat" as the crop type.
+  AquaCrop-OSPy raises AssertionError ("Crop name not defined in crop_params dictionary")
+  when it builds the fallow-period crop from `crop.Name`.
 - One error message differs: "not enough growing degree days ... to reach maturity (3390)"
   where AquaCrop-OSPy prints "(3390.0)".
 - The Rust port's own differences apply (see `docs/differences.md`), for example a soil too
