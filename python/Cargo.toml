@@ -1,0 +1,33 @@
+[package]
+name = "aquacrop-rs-python"
+description = "Python bindings for aquacrop-rs: AquaCrop-OSPy's names with the Rust model inside"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+license = "Apache-2.0"
+repository = "https://github.com/jagadeesh-sb/aquacrop-rs"
+publish = false
+
+[lib]
+name = "_aquacrop_rs"
+crate-type = ["cdylib"]
+# The bindings are tested from Python (tests/), against AquaCrop-OSPy; a Rust test harness
+# would need the Python DLL at run time and has nothing of its own to test.
+test = false
+doctest = false
+
+[dependencies]
+aquacrop = { path = "..", package = "aquacrop" }
+numpy = "0.30"
+pyo3 = { version = "0.30", features = ["extension-module"] }
+serde_json = { version = "1", features = ["float_roundtrip"] }
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+
+# Its own workspace, so the root package and its lock file stay as they are. The member is
+# the Rust reference runner the Python tests compare against.
+[workspace]
+members = ["tests/reference"]

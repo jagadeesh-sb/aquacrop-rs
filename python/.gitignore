@@ -1,0 +1,7 @@
+/target/
+/.venv*/
+/dist/
+/.ospy-cache/
+*.pyd
+*.so
+__pycache__/
