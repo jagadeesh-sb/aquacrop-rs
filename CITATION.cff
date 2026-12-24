@@ -9,6 +9,7 @@ authors:
     given-names: Jagadeesh
     affiliation: Piezoline Technologies Private Limited
 version: 0.1.0
+date-released: "2026-12-25"
 license: Apache-2.0
 repository-code: "https://github.com/jagadeesh-sb/aquacrop-rs"
 keywords:
