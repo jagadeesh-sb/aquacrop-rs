@@ -9,14 +9,22 @@ AquaCrop-OSPy script runs after changing its import. "Not built yet" below lists
 missing.
 
 The PyPI name is `aquacrop-rs` and the import name is `aquacrop_rs`. (`aquacrop` on PyPI is
-AquaCrop-OSPy itself.) The package is not on PyPI yet.
+AquaCrop-OSPy itself.)
 
 This is not an official implementation of FAO AquaCrop, and neither is AquaCrop-OSPy.
 
 ## Install
 
-There is no published wheel yet. To build one you need Rust (1.85 or newer), Python with pip
-and maturin. (The package declares Python 3.9 or newer; only 3.12 has been tested.)
+```bash
+python -m pip install aquacrop-rs
+```
+
+Wheels are built for Linux x86_64, macOS (arm64 and x86_64) and Windows x64; elsewhere pip
+builds from the source release, which needs Rust. The package declares Python 3.9 or newer;
+the tests run on 3.12 only.
+
+To build the wheel from the repository instead, you need Rust (1.85 or newer), Python with
+pip and maturin:
 
 ```bash
 cd python
@@ -26,9 +34,9 @@ python -m pip install aquacrop-rs --no-index --find-links dist
 python -m pip install numpy pandas
 ```
 
-Only a CPython 3.12 wheel for Windows x64 has been built and installed so far. Linux and
-macOS wheels have not been built here; the `python` job in `.github/workflows/ci.yml` is set
-up to build and test a Linux wheel, and it has not run yet.
+CI (the `python` job in `.github/workflows/ci.yml`) builds a Linux wheel on CPython 3.12 and
+runs the tests against it; the Windows x64 wheel was tested by hand on CPython 3.12. The
+macOS wheels are built by the release workflow and only imported there.
 
 numpy is required. pandas is optional: without it, pass the weather as a dict of numpy
 arrays under the five column names (Date as datetime64). The daily tables then come back as
