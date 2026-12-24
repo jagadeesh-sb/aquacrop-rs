@@ -1,0 +1,11 @@
+[package]
+name = "aquacrop-rs-reference"
+description = "Runs one input through the Rust crate's own aquacrop::run, for the Python tests"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+publish = false
+
+[dependencies]
+aquacrop = { path = "../../..", package = "aquacrop-rs" }
+serde_json = { version = "1", features = ["float_roundtrip"] }

@@ -1,0 +1,17 @@
+aquacrop-rs (Python package)
+Copyright 2026 Piezoline Technologies Private Limited
+
+This package wraps aquacrop-rs, a Rust port of AquaCrop-OSPy
+(https://github.com/aquacropos/aquacrop), version 3.1.0, licensed under the
+Apache License, Version 2.0. AquaCrop-OSPy is the work of Tim Foster,
+Thomas Kelly and its contributors. See the NOTICE file of aquacrop-rs for
+the parts of the Rust crate taken from AquaCrop-OSPy.
+
+The Python class, argument and output names follow AquaCrop-OSPy 3.1.0's.
+The weather files in aquacrop_rs/data/ are taken unchanged from
+AquaCrop-OSPy 3.1.0 (aquacrop/data/). The steps of
+aquacrop_rs/utils/prepare_weather.py follow AquaCrop-OSPy's
+aquacrop/utils/prepare_weather.py.
+
+AquaCrop-OSPy is not an official implementation of the FAO AquaCrop model,
+and neither is aquacrop-rs.

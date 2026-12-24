@@ -4,7 +4,7 @@ version = "0.0.0"
 edition = "2021"
 
 [dependencies]
-aquacrop = { path = "/src" }
+aquacrop-rs = { path = "/src" }
 serde_json = { version = "1", features = ["float_roundtrip"] }
 
 [profile.release]

@@ -10,5 +10,6 @@
 | [differences.md](differences.md) | Every place the port differs from AquaCrop-OSPy, and why |
 | [validation.md](validation.md) | How the port is checked against AquaCrop-OSPy, and the results |
 | [performance.md](performance.md) | Speed against AquaCrop-OSPy, with the method |
+| [release.md](release.md) | Publishing to crates.io and PyPI (nothing is published yet) |
 | [../bench/README.md](../bench/README.md) | Repeating the benchmarks and charts |
 | [../CONTRIBUTING.md](../CONTRIBUTING.md) | Reporting problems and changing the code |

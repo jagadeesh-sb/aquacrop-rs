@@ -1,17 +1,44 @@
 [package]
-name = "aquacrop"
+name = "aquacrop-rs"
 version = "0.1.0"
 edition = "2021"
 rust-version = "1.82"
 license = "Apache-2.0"
 description = "AquaCrop crop-water productivity model in Rust: a faithful port of AquaCrop-OSPy, for native code and WebAssembly"
 repository = "https://github.com/jagadeesh-sb/aquacrop-rs"
+documentation = "https://docs.rs/aquacrop-rs"
 readme = "README.md"
 keywords = ["aquacrop", "crop-model", "irrigation", "agriculture", "hydrology"]
 categories = ["science", "simulation", "wasm"]
-exclude = ["tests/golden/*.json"]
+# An allow-list, so the published crate holds what builds and documents the
+# library and nothing else: no benchmark records, figures or white paper. The
+# reference runs (tests/golden/, about 90 MB) are not stored in git at all;
+# scripts/golden.py is shipped so the golden test's hint to run it holds.
+include = [
+    "/src/**/*.rs",
+    "/data/crop_params.json",
+    "/data/co2/*.txt",
+    "/examples/*.rs",
+    "/examples/data/*.json",
+    "/tests/golden.rs",
+    "/scripts/golden.py",
+    "/docs/*.md",
+    "/README.md",
+    "/CHANGELOG.md",
+    "/CITATION.cff",
+    "/LICENSE",
+    "/NOTICE",
+]
+
+[package.metadata.docs.rs]
+# Document the WebAssembly functions too; they build on any target.
+all-features = true
 
 [lib]
+# The package is aquacrop-rs (the name aquacrop on PyPI is AquaCrop-OSPy); the
+# library keeps the name aquacrop, so code says `use aquacrop::...` and the
+# WebAssembly build is still aquacrop.wasm.
+name = "aquacrop"
 crate-type = ["rlib", "cdylib"]
 
 [features]
